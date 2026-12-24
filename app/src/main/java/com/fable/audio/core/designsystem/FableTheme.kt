@@ -1,7 +1,7 @@
 package com.fable.audio.core.designsystem
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DarkColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -33,7 +33,7 @@ object FableColors {
     val Rose = Color(0xFFF43F5E)
 }
 
-private val FableColorScheme = DarkColorScheme(
+private val FableColorScheme = darkColorScheme(
     primary = FableColors.Violet,
     onPrimary = Color.White,
     secondary = FableColors.Cyan,

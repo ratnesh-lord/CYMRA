@@ -22,6 +22,7 @@ import javax.inject.Inject
  * Foreground MediaSessionService hosting FABLE's ExoPlayer with the injected
  * FableDspAudioProcessor so background playback & lock-screen controls stay rock solid.
  */
+@OptIn(UnstableApi::class)
 @AndroidEntryPoint
 class FablePlaybackService : MediaSessionService() {
 
@@ -30,7 +31,6 @@ class FablePlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null
 
-    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()

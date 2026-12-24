@@ -117,7 +117,7 @@ data class LimiterConfig(
 @Serializable
 data class EqualizerConfig(
     val enabled: Boolean = true,
-    val bands: List<EqBand> = defaultEqBands()
+    val bands: List<EqBand> = AudioPreset.defaultEqBands()
 )
 
 @Serializable
