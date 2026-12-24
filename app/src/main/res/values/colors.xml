@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fable_bg">#FF0B0B10</color>
+    <color name="fable_violet">#FF8B5CF6</color>
+    <color name="fable_cyan">#FF06B6D4</color>
+    <color name="fable_amber">#FFF59E0B</color>
+    <color name="fable_icon_bg">#FF11111A</color>
+</resources>
