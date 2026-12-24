@@ -1,7 +1,5 @@
 package com.fable.audio.presentation.settings
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -35,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.fable.audio.audio.sources.FableMediaListenerService
 import com.fable.audio.core.designsystem.FableColors
 import com.fable.audio.core.designsystem.GlassCard
 import com.fable.audio.core.designsystem.StatusPill
@@ -50,7 +47,6 @@ fun SettingsScreen(viewModel: FableViewModel) {
     val prefs by viewModel.preferences.collectAsState()
     val deviceInfo by viewModel.deviceInfo.collectAsState()
     val activePreset by viewModel.activePreset.collectAsState()
-    val listenerGranted = FableMediaListenerService.isPermissionGranted(context)
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -188,27 +184,21 @@ fun SettingsScreen(viewModel: FableViewModel) {
             }
         }
 
-        // Optional Playback Detector Permission
+        // Privacy & Play Protect-Safe Permission Note
         item {
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("External Playback Detection", style = MaterialTheme.typography.titleMedium)
+                        Text("Notification Access", style = MaterialTheme.typography.titleMedium)
                         StatusPill(
-                            text = if (listenerGranted) "ENABLED" else "OFF",
-                            accent = if (listenerGranted) FableColors.Emerald else FableColors.TextMuted
+                            text = "NOT REQUESTED",
+                            accent = FableColors.Emerald
                         )
                     }
                     Text(
-                        "Optional Notification Access lets CYMRA show which music app is playing — it NEVER intercepts or modifies DRM-protected audio.",
+                        "CYMRA intentionally omits Notification Listener permission so it can never read your OTPs, messages, or app alerts. Full DSP processing runs cleanly on local audio, imported files, and the built-in Sound Demo.",
                         style = MaterialTheme.typography.bodySmall
                     )
-                    OutlinedButton(
-                        onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(if (listenerGranted) "Manage Access" else "Enable Detection")
-                    }
                 }
             }
         }

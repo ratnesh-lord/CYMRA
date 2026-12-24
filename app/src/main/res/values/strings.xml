@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">CYMRA</string>
     <string name="tagline">Feel Every Frequency.</string>
-    <string name="notification_listener_label">CYMRA Playback Detector (Optional)</string>
     <string name="playback_channel_name">CYMRA Audio Playback</string>
     <string name="playback_channel_desc">Shows controls for audio playing inside CYMRA.</string>
 </resources>

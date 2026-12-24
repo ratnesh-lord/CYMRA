@@ -44,17 +44,6 @@
             </intent-filter>
         </service>
 
-        <!-- Optional user-enabled NotificationListener ONLY for honest external playback metadata detection -->
-        <service
-            android:name=".audio.sources.FableMediaListenerService"
-            android:exported="true"
-            android:label="@string/notification_listener_label"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-
         <!-- FileProvider for exporting JSON preset backups safely -->
         <provider
             android:name="androidx.core.content.FileProvider"

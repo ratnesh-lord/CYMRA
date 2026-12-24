@@ -8,7 +8,7 @@ FABLE strictly respects DRM, Android security boundaries, and music-service term
 | **Built-in Sound Demo** | `AudioTrack` PCM Float | Full | Yes (in-app PCM) | Yes | No | **Full FABLE DSP** (48 kHz live harmonic pad loop for instant testing) |
 | **Imported User Audio** (SAF Picker) | Storage Access Framework + Media3 | Full | Yes (in-app PCM) | Yes | No | **Full FABLE DSP** |
 | **Compatible External Apps** (e.g. VLC exporting session) | `ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION` + `DynamicsProcessing` / `Equalizer` | Via MediaSession (optional) | No | Device & app dependent | Usually No | **Session EQ Only** (degrades gracefully if unsupported) |
-| **Spotify** (`com.spotify.music`) | Web API / App Remote SDK | Metadata / remote control only | **No** | **No** | **Yes** | **Detection Only** (via optional NotificationListener) |
+| **Spotify** (`com.spotify.music`) | Web API / App Remote SDK | Metadata / remote control only | **No** | **No** | **Yes** | **Unsupported** (Notification Listener omitted for privacy & Play Protect safety) |
 | **Apple Music** (`com.apple.android.music`) | MusicKit | Metadata / catalog / control only | **No** | **No** | **Yes** | **Detection Only** |
 | **Amazon Music** (`com.amazon.mp3`) | No public raw-audio DSP API | Limited | **No** | **No** | **Yes** | **Detection Only** |
 | **YouTube Music** | No public raw-audio DSP API | Limited | **No** | **No** | **Yes** | **Detection Only** |
