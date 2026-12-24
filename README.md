@@ -17,16 +17,20 @@ A modern, privacy-first Android audio enhancement application built with **Kotli
 - **Real FFT Visualizer** — 5 modes (Spectrum Bars, Circular, Waveform, Neon Pulse, Cinematic) powered by a 1024-point Hann-windowed radix-2 FFT.
 - **Honest Compliance** — Never fakes EQ processing on DRM-protected apps like Spotify, Apple Music, or Amazon Music. See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md).
 
-## Build an APK Using GitHub Actions (Recommended for Nothing Phone 2a)
+## Build & Download APK Using GitHub Actions (Nothing Phone 2a)
 
-1. Push this folder to a new GitHub repository.
+1. Push this folder to a GitHub repository (`main` branch).
 2. Open the **Actions** tab → **Build CYMRA Android APK**.
 3. The workflow automatically:
-   - Installs Android SDK 35, CMake 3.22.1, and NDK 27.2.
+   - Installs Android SDK 35, CMake 3.22.1, and NDK 27.0.12077973.
    - Compiles and runs the **C++ DSP Core unit tests**.
    - Runs the **Android JVM unit tests**.
-   - Builds `app-debug.apk` with native `arm64-v8a` `libfable_dsp.so`.
-4. Download the **CYMRA-debug-apk** artifact, transfer to your **Nothing Phone (2a)**, and install.
+   - Builds a **signed release APK** if you add `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions** (otherwise builds `CYMRA-latest-debug.apk`).
+   - Publishes the APK directly to your repository's **Releases → Latest** page and uploads it as an Actions artifact.
+4. Download the APK directly from **Releases** on your **Nothing Phone (2a)** and install.
+
+### About Google Play Protect Warnings
+Sideloaded APKs built outside Google Play (especially debug builds) commonly trigger a Play Protect "unrecognized app" prompt. Adding release keystore secrets above removes the `debuggable` flag and keeps updates signed with a consistent identity. For zero Play Protect prompts on personal installs, distribute the signed release build through a Google Play Internal Testing track.
 
 ## Local Build & Tests
 

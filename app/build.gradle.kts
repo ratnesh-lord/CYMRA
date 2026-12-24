@@ -49,6 +49,26 @@ android {
         }
     }
 
+    signingConfigs {
+        val keystorePath = System.getenv("CYMRA_KEYSTORE_PATH")
+        val keystorePass = System.getenv("CYMRA_KEYSTORE_PASSWORD")
+        val keyAliasName = System.getenv("CYMRA_KEY_ALIAS")
+        val keyPass = System.getenv("CYMRA_KEY_PASSWORD")
+        if (!keystorePath.isNullOrBlank() &&
+            !keystorePass.isNullOrBlank() &&
+            !keyAliasName.isNullOrBlank() &&
+            !keyPass.isNullOrBlank() &&
+            file(keystorePath).exists()
+        ) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePass
+                keyAlias = keyAliasName
+                keyPassword = keyPass
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -57,6 +77,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfigs.findByName("release")?.let {
+                signingConfig = it
+            }
         }
         debug {
             applicationIdSuffix = ".debug"

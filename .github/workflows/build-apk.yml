@@ -7,6 +7,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -51,15 +54,68 @@ jobs:
       - name: Run Android unit tests
         run: gradle testDebugUnitTest --stacktrace -PenableNativeDsp=true
 
-      - name: Build Debug APK (with native C++ DSP for Nothing Phone 2a arm64-v8a)
-        run: gradle assembleDebug --stacktrace -PenableNativeDsp=true
+      - name: Decode Release Keystore (if configured in GitHub Secrets)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > /tmp/cymra-release.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Upload Debug APK Artifact
+      - name: Build Signed Release APK (when keystore secrets are set)
+        if: steps.keystore.outputs.signed == 'true'
+        env:
+          CYMRA_KEYSTORE_PATH: /tmp/cymra-release.jks
+          CYMRA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          CYMRA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          CYMRA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle assembleRelease --stacktrace -PenableNativeDsp=true
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/CYMRA-latest.apk
+
+      - name: Build Debug APK (fallback when release secrets are not configured)
+        if: steps.keystore.outputs.signed != 'true'
+        run: |
+          gradle assembleDebug --stacktrace -PenableNativeDsp=true
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/CYMRA-latest-debug.apk
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CYMRA-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: CYMRA-apk
+          path: dist/*.apk
           retention-days: 30
+
+      - name: Publish Latest APK to GitHub Releases
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_FILE=$(ls dist/*.apk | head -n 1)
+          APK_NAME=$(basename "$APK_FILE")
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          NOTES="Latest **CYMRA** build for Nothing Phone (2a) (\`arm64-v8a\`, Android 10+).\n\n- Commit: \`$SHORT_SHA\`\n- File: \`$APK_NAME\`\n\n> Note: If installing outside Google Play, Play Protect may show an unrecognized-app prompt because sideloaded builds are not distributed through the Play Store."
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest "$APK_FILE" --clobber
+            gh release edit latest \
+              --title "CYMRA Latest Build ($SHORT_SHA)" \
+              --notes "$(printf '%b' "$NOTES")"
+          else
+            gh release create latest "$APK_FILE" \
+              --title "CYMRA Latest Build ($SHORT_SHA)" \
+              --notes "$(printf '%b' "$NOTES")" \
+              --latest
+          fi
 
       - name: Upload Unit Test Reports
         if: always()
